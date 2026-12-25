@@ -1,0 +1,35 @@
+
+name: Creative Package Generator
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Get repository files
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate production package
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scripts/generate_package.py
+
+      - name: Save production package
+        uses: actions/upload-artifact@v4
+        with:
+          name: creative-production-package
+          path: output/production-package.md
+          retention-days: 7
+          if-no-files-found: error
