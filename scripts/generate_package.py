@@ -14,7 +14,7 @@ API_KEY = os.environ.get("GEMINI_API_KEY")
 
 # Change this if your Google AI Studio account
 # does not provide access to the selected model.
-MODEL = "gemini-2.5-flash"
+MODEL = "gemini-3.5-flash-lite"
 
 OUTPUT_DIR = Path("output")
 OUTPUT_FILE = OUTPUT_DIR / "production-package.md"
