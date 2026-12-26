@@ -395,6 +395,31 @@ def add_review_status(package: str, review: str, source_count: int) -> str:
     return package.rstrip() + "\n\n" + review.strip() + "\n"
 
 
+def parse_topic_plan(text):
+    cleaned = re.sub(
+        r"^```(?:json)?\s*|\s*```$",
+        "",
+        text.strip(),
+        flags=re.I
+    )
+
+    start = cleaned.find("{")
+    end = cleaned.rfind("}")
+
+    if start == -1 or end == -1:
+        raise RuntimeError("Gemini did not return a valid topic plan.")
+
+    plan = json.loads(cleaned[start:end + 1])
+
+    required = ["topic", "central_question", "domain", "search_queries"]
+
+    for key in required:
+        if not plan.get(key):
+            raise RuntimeError(f"Topic plan is missing: {key}")
+
+    return plan
+
+
 def main() -> None:
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
