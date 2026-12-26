@@ -24,12 +24,12 @@ jobs:
       - name: Generate production package
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python scripts/generate_package.py
+        run: python scripts/run_pipeline.py
 
       - name: Save production package
         uses: actions/upload-artifact@v4
         with:
           name: creative-production-package
-          path: output/production-package.md
+          path: output/
           retention-days: 7
           if-no-files-found: error
