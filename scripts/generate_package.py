@@ -141,30 +141,100 @@ they genuinely help. Define symbols, units, assumptions, approximations,
 and limits of validity. Check dimensional consistency.
 
 ## 5. FINAL NARRATION
-Write the complete spoken script. Aim for 20–35 seconds and roughly
-45–80 words, depending on complexity. Do not sacrifice correctness to hit
-a word count. Make every sentence advance the explanation.
+Write the complete spoken script.
+Target 205–220 words, designed to take approximately 90 seconds to read
+at a natural speaking pace of 140–150 words per minute.
+Do not sacrifice scientific correctness to hit a word count.
+Build one coherent explanation around a central conceptual development.
+Every sentence must advance the reasoning.
+Use precise scientific terminology, explain unfamiliar concepts naturally,
+and distinguish physical mechanisms from analogies.
+Avoid generic influencer language, filler, unnecessary repetition,
+sensationalism and disconnected facts.
 
 ## 6. NARRATION ANALYSIS
-Give word count, estimated duration at a realistic speaking rate of
-130–160 words per minute, and the conceptual progression.
+Provide:
+- Exact word count.
+- Estimated duration at 130, 140, 150 and 160 words per minute.
+- The central question being answered.
+- The conceptual progression, step by step.
+- The underlying physical mechanism.
+- The final conceptual breakthrough.
+The target spoken duration is approximately 90 seconds.
 
 ## 7. COMPLETE VISUAL STORYBOARD
-Use at most four scenes. For every scene provide:
-- duration;
-- exact narration segment;
-- visual composition;
-- movement/animation;
-- on-screen caption;
-- image-generation prompt;
-- scientific accuracy note.
-Use the same recurring characters and visual symbols. Do not depict electric
-field lines as closed loops. Do not use instantaneous propagation for
-electromagnetic changes. Avoid diagrams that imply false mechanisms.
+Create 16–20 scenes for the entire narration.
+Every scene must contain:
+- Scene number.
+- Duration in seconds.
+- Exact narration segment.
+- Visual composition and perspective.
+- Character and object descriptions.
+- Movement and animation instructions.
+- On-screen caption.
+- Complete image-generation prompt.
+- Complete image-to-video animation prompt.
+- Scientific accuracy note.
+SCENE DESIGN:
+- Each scene should generally last 4–6 seconds.
+- The sum of all scene durations should be approximately 90 seconds.
+- The narration must be divided across the scenes in its original order.
+- Every spoken sentence must have corresponding visual coverage.
+- Use visual changes to explain the development of the concept.
+- Avoid scenes that simply repeat the same visual idea.
+CONTINUITY:
+- Keep recurring characters visually identical.
+- Maintain consistent proportions, colours, clothing and visual symbols.
+- Ensure that objects retain their identity between scenes.
+- Design transitions so the video feels like one continuous explanation.
+ANIMATION:
+Each scene image is the starting frame of a moving clip.
+The image-to-video prompt must specify:
+- What the characters and objects do.
+- The direction, speed and nature of movement.
+- Changes in the environment.
+- Camera movement, if appropriate.
+- How the scene ends and connects to the next scene.
+Do not merely instruct the animation model to "make the image move".
+Describe the actual motion and intended visual development.
+SCIENTIFIC ACCURACY:
+- Depict physical mechanisms rather than misleading visual shortcuts.
+- Do not depict electric field lines as closed loops.
+- Do not imply instantaneous propagation of electromagnetic changes.
+- Avoid diagrams that suggest false physical mechanisms.
+- Distinguish illustrative representations from literal physical structures.
+- Ensure that every scientific diagram agrees with the narration.
 
 ## 8. IMAGE GENERATION MASTER INSTRUCTIONS
-Describe the unified 9:16 illustration style, palette, line work, character
-continuity, and visual exclusions.
+Use the established Eminence Sign hand-drawn cartoon style.
+FORMAT:
+- Vertical 9:16.
+- Playful, simple hand-drawn cartoon.
+- Oversized circular heads.
+- Stick limbs where appropriate.
+- Imperfect black outlines and thick contours.
+- Flat colours with subtle gradient shading.
+- Expressive faces and eyes.
+- Bottom-positioned captions.
+- Clean, understandable compositions.
+VISUAL IDENTITY:
+- Maintain recurring characters across all scenes.
+- Keep character appearance, proportions and clothing consistent.
+- Reuse established scientific symbols where appropriate.
+- Maintain a coherent visual world throughout the video.
+IMAGE GENERATION:
+Generate one distinct starting image for every storyboard scene.
+Each image-generation prompt must describe the complete composition,
+including characters, objects, background, perspective, lighting and
+important visual details.
+ANIMATION READINESS:
+Every image must be suitable for conversion into a moving clip.
+Avoid compositions that make the intended movement difficult.
+Preserve clear separation between foreground subjects and background
+elements wherever useful.
+The image-generation prompts and image-to-video prompts must correspond
+to the same scene and must not contradict one another.
+Scientific accuracy takes priority over visual decoration.
 
 ## 9. YOUTUBE METADATA
 Three accurate title options, recommended title, concise description,
