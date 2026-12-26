@@ -63,9 +63,19 @@ that a source supports a statement unless the source actually does.
 If evidence is insufficient or sources disagree, say so and narrow the claim.
 
 SHORT-FORM STANDARD
-Aim for approximately 20–35 seconds of narration unless the topic genuinely
-requires more. Prefer one central conceptual development over a catalogue
-of facts. A viewer should leave with one defensible conceptual breakthrough.
+Create an approximately 90-second YouTube Short.
+The complete narration should target 205–220 words, designed for a
+natural speaking pace of approximately 140–150 words per minute.
+The video must contain 16–20 individual scenes, each designed as a
+short animated clip.
+Prioritise one central conceptual development over a catalogue of facts.
+The explanation should progress logically from the initial question or
+problem, through the underlying mechanism, to a defensible conceptual
+breakthrough.
+Every scene must contribute to the explanation. Do not use filler scenes,
+repetitive visuals or disconnected illustrations.
+Scientific correctness, conceptual depth and clarity take priority over
+arbitrary timing or word counts.
 
 VISUAL STANDARD
 Vertical 9:16 YouTube Short. Simple playful hand-drawn cartoon illustration:
