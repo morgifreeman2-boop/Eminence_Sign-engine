@@ -707,8 +707,17 @@ and unresolved questions.
 ## 11. LIMITATIONS
 Explain what the retrieved records do not establish.
 
-## 12. PRELIMINARY PUBLICATION GATE
-Choose HOLD if any important claim lacks adequate evidence.
+## 12. PRELIMINARY REVIEW STATUS
+This section is NOT a publication approval.
+State explicitly:
+**NOT APPROVED — HOLD.**
+Do not assign PASS or REJECT as the final publication decision.
+The Python pipeline will determine the enforced publication gate
+after checking the independent scientific review.
+Even if the generated package appears scientifically sound,
+publication must remain on HOLD until full-text source inspection,
+claim-by-claim evidence validation, and human verification
+have been completed.
 """
 
     package_response = request_gemini(
