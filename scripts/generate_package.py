@@ -410,7 +410,7 @@ def main() -> None:
     first_response = request_gemini(
         api_key,
         research_prompt,
-        use_search=True,
+        use_search=False,
         max_output_tokens=16000,
     )
     package = extract_text(first_response)
@@ -426,7 +426,7 @@ def main() -> None:
     audit_response = request_gemini(
         api_key,
         audit_prompt,
-        use_search=True,
+        use_search=False,
         max_output_tokens=7000,
     )
     review = extract_text(audit_response)
