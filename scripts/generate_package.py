@@ -525,17 +525,97 @@ Explain the physical mechanism, relevant equations, units, assumptions
 and limits of validity.
 
 ## 5. FINAL NARRATION
-Aim for 45–80 words. Prioritise conceptual depth and precision.
+
+Write the complete spoken script for an approximately 90-second YouTube Short.
+
+Target 205–220 words, assuming a natural speaking pace of approximately
+140–150 words per minute.
+
+Prioritise conceptual depth, scientific precision and logical progression.
+Every sentence must advance the explanation. Avoid filler, generic hooks,
+unnecessary repetition and lists of disconnected facts.
+
+Build the explanation around one central conceptual development.
+Explain the underlying mechanism rather than merely describing what happens.
+Use scientific terminology accurately and explain unfamiliar terms naturally.
+
+Do not sacrifice scientific correctness to meet the word target.
+If the topic genuinely requires a slightly different length, explain why.
+
 
 ## 6. NARRATION ANALYSIS
-Word count and estimated duration at 130–160 words per minute.
+
+Provide:
+- Exact word count of the final narration.
+- Estimated speaking duration at 130, 140, 150 and 160 words per minute.
+- The central conceptual question.
+- The logical progression of the explanation.
+- The specific conceptual breakthrough the viewer should leave with.
+
+The target duration is approximately 90 seconds.
+
 
 ## 7. COMPLETE VISUAL STORYBOARD
-Maximum four scenes. Include exact narration, visual direction,
-movement, captions, image prompts and scientific accuracy notes.
+
+Create 16–20 numbered scenes covering the ENTIRE narration.
+
+Do not combine several major visual developments into one scene merely
+to reduce the scene count. Every scene must correspond to its exact
+narration segment.
+
+For EVERY scene include:
+
+1. Scene number and duration in seconds.
+2. Exact narration segment covered by that scene.
+3. Visual composition: subjects, objects, environment, perspective and layout.
+4. Animation/movement: describe what moves, how it moves, and how the
+   scene develops over time.
+5. On-screen caption: short, meaningful text.
+6. Image-generation prompt: a complete prompt for generating the scene's
+   starting image.
+7. Image-to-video animation prompt: specific instructions for animating
+   that starting image into a moving clip.
+8. Scientific accuracy note: explain what the visual represents and
+   identify anything that must not be misrepresented.
+
+TIMING AND CONTINUITY:
+- All scene durations must add up to approximately 90 seconds.
+- Cover every sentence of the narration without omissions.
+- Use 16–20 scenes, preferably around 4–6 seconds each.
+- Maintain the same recurring characters, proportions, visual symbols
+  and visual language throughout.
+- Design each scene to transition naturally into the next.
+- Do not create unrelated illustrations that merely decorate the narration.
+- Visualise the actual physical mechanisms being explained wherever possible.
+
 
 ## 8. IMAGE GENERATION MASTER INSTRUCTIONS
-Use the established Eminence Sign hand-drawn cartoon style.
+
+Use the established Eminence Sign visual identity:
+
+- Vertical 9:16 composition.
+- Simple, playful, hand-drawn cartoon illustration.
+- Oversized circular heads.
+- Stick-like limbs where appropriate.
+- Imperfect black outlines with thick, expressive contours.
+- Flat colours with subtle gradient shading.
+- Expressive faces and eyes.
+- Clear visual hierarchy and uncluttered compositions.
+- Bottom-positioned captions with readable typography.
+- Consistent recurring characters, objects and scientific symbols.
+- Scientifically meaningful diagrams integrated naturally into the
+  cartoon world.
+
+Each scene must have its own complete image-generation prompt.
+The prompts must preserve character identity, visual continuity,
+composition and the intended scientific meaning.
+
+The generated image represents the STARTING FRAME of an animated clip.
+Compose it so that the subjects, objects and background can be animated
+without changing their identity or introducing inconsistent details.
+
+Avoid visual inaccuracies, misleading diagrams, impossible physical
+interactions and decorative elements that obscure the explanation.
 
 ## 9. YOUTUBE METADATA
 Three accurate titles, recommended title, description and hashtags.
