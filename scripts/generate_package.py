@@ -28,6 +28,9 @@ from pathlib import Path
 from typing import Any
 
 
+from research_sources import retrieve_sources, format_sources, save_sources
+
+
 MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 OUTPUT_FILE = Path(os.getenv("OUTPUT_FILE", "output/production-package.md"))
