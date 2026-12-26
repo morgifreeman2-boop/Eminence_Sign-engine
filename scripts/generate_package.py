@@ -420,90 +420,244 @@ def parse_topic_plan(text):
     return plan
 
 
-def main() -> None:
+def main():
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
+
     if not api_key:
-        raise RuntimeError(
-            "GEMINI_API_KEY is missing. Add it under GitHub repository "
-            "Settings > Secrets and variables > Actions."
+        raise RuntimeError("GEMINI_API_KEY is missing.")
+
+    log(f"Using Gemini model: {MODEL}")
+
+    # STAGE 1: TOPIC PLANNING
+    log("Stage 1/4: selecting a physics topic.")
+
+    planner_prompt = """
+Choose one compelling physics topic for Eminence Sign.
+
+Choose from:
+- Classical Mechanics
+- Quantum Physics
+- Electromagnetism
+- General Relativity
+
+Choose a topic with enough established scientific literature to investigate.
+
+Return ONLY valid JSON in this structure:
+
+{
+  "topic": "Specific topic",
+  "central_question": "One clear question",
+  "domain": "Physics domain",
+  "search_queries": [
+    "First scholarly search query",
+    "Second scholarly search query",
+    "Third scholarly search query"
+  ],
+  "reason": "Why this topic deserves a video"
+}
+
+Do not write the script yet.
+"""
+
+    planner_response = request_gemini(
+        api_key,
+        planner_prompt,
+        use_search=False,
+        max_output_tokens=2000
+    )
+
+    plan = parse_topic_plan(extract_text(planner_response))
+
+    # STAGE 2: INDEPENDENT SOURCE RETRIEVAL
+    log("Stage 2/4: retrieving scientific literature.")
+
+    records = retrieve_sources(plan["search_queries"])
+
+    research_text = format_sources(records)
+    save_sources(records)
+
+    abstract_count = sum(
+        1 for record in records
+        if record.get("abstract")
+    )
+
+    log(f"Retrieved {len(records)} records.")
+    log(f"Records containing abstracts: {abstract_count}.")
+
+    # STAGE 3: PRODUCTION PACKAGE
+    log("Stage 3/4: developing the scientific explanation.")
+
+    production_prompt = f"""
+You are the scientific explainer and production writer for Eminence Sign.
+
+CHANNEL SUBJECT:
+Classical Mechanics, Quantum Physics, Electromagnetism and General Relativity.
+
+INTELLECTUAL STANDARD:
+Challenge assumptions. Investigate mechanisms. Explain relationships
+between physical quantities. Show why conclusions follow.
+Avoid generic influencer language and superficial explanations.
+
+SCIENTIFIC STANDARD:
+Do not invent sources or scientific claims.
+Distinguish established results, approximations, interpretations and
+unresolved questions.
+Do not claim to have read a full paper when only its abstract is available.
+Do not attribute a claim to a source unless its supplied content supports it.
+
+TOPIC PLAN:
+{json.dumps(plan, indent=2)}
+
+RETRIEVED SCIENTIFIC RECORDS:
+{research_text}
+
+Produce these sections:
+
+# EMINENCE SIGN — PRODUCTION PACKAGE
+
+## 1. VIDEO CONCEPT
+## 2. CREATIVE ANGLE
+## 3. RESEARCH DOSSIER
+Include claims, supporting evidence, source IDs and evidence limitations.
+
+## 4. SCIENTIFIC FOUNDATION
+Explain the physical mechanism, relevant equations, units, assumptions
+and limits of validity.
+
+## 5. FINAL NARRATION
+Aim for 45–80 words. Prioritise conceptual depth and precision.
+
+## 6. NARRATION ANALYSIS
+Word count and estimated duration at 130–160 words per minute.
+
+## 7. COMPLETE VISUAL STORYBOARD
+Maximum four scenes. Include exact narration, visual direction,
+movement, captions, image prompts and scientific accuracy notes.
+
+## 8. IMAGE GENERATION MASTER INSTRUCTIONS
+Use the established Eminence Sign hand-drawn cartoon style.
+
+## 9. YOUTUBE METADATA
+Three accurate titles, recommended title, description and hashtags.
+
+## 10. CLAIM REGISTER
+List every important factual claim, supporting sources, confidence
+and unresolved questions.
+
+## 11. LIMITATIONS
+Explain what the retrieved records do not establish.
+
+## 12. PRELIMINARY PUBLICATION GATE
+Choose HOLD if any important claim lacks adequate evidence.
+"""
+
+    package_response = request_gemini(
+        api_key,
+        production_prompt,
+        use_search=False,
+        max_output_tokens=14000
+    )
+
+    package = extract_text(package_response)
+
+    # STAGE 4: ADVERSARIAL SCIENTIFIC REVIEW
+    log("Stage 4/4: challenging the scientific explanation.")
+
+    review_prompt = f"""
+You are an independent adversarial scientific reviewer.
+
+Your job is to find errors, not praise the production package.
+
+TOPIC:
+{json.dumps(plan, indent=2)}
+
+RETRIEVED SOURCES:
+{research_text}
+
+PRODUCTION PACKAGE:
+{package}
+
+Check:
+1. Physical mechanisms and reference frames.
+2. Equations, units and assumptions.
+3. Whether conclusions actually follow from the evidence.
+4. Whether sources support the claims attributed to them.
+5. Whether the narration exaggerates established knowledge.
+6. Whether visual diagrams imply false mechanisms.
+7. Whether abstracts are being treated as full-paper verification.
+
+Return exactly these headings:
+
+## REVIEW VERDICT
+HOLD or REJECT. PASS is not permitted in this initial version.
+
+## BLOCKING SCIENTIFIC ERRORS
+
+## UNSUPPORTED OR OVERSTATED CLAIMS
+
+## SOURCE-TO-CLAIM AUDIT
+
+## REQUIRED CORRECTIONS
+
+## WHAT HAS NOT BEEN VERIFIED
+
+## REVIEW SUMMARY
+
+Be strict. Do not invent references or claim to have inspected full texts.
+"""
+
+    review_response = request_gemini(
+        api_key,
+        review_prompt,
+        use_search=False,
+        max_output_tokens=7000
+    )
+
+    review = extract_text(review_response)
+
+    # ASSEMBLE OUTPUT
+    source_section = [
+        "## RETRIEVED SCHOLARLY SOURCES",
+        "",
+        f"Total records: {len(records)}",
+        f"Records with abstracts: {abstract_count}",
+        "",
+        "These records are discovery results, not proof of full-text inspection.",
+        ""
+    ]
+
+    for index, record in enumerate(records, 1):
+        source_section.append(
+            f"### Source S{index}\n"
+            f"- Provider: {record.get('provider')}\n"
+            f"- Title: {record.get('title')}\n"
+            f"- Year: {record.get('year')}\n"
+            f"- DOI: {record.get('doi')}\n"
+            f"- Evidence: {record.get('evidence_level')}\n"
+            f"- URL: {record.get('url')}\n"
+            f"- Abstract: {record.get('abstract') or 'Unavailable'}\n"
         )
 
-    log(f"Using model: {MODEL}")
-    log("Stage 1/3: researching and generating the production package.")
-
-    research_prompt = (
-        f"Current UTC date: {datetime.now(timezone.utc).date().isoformat()}.\n\n"
-        + PRODUCTION_PROMPT
-    )
-    first_response = request_gemini(
-        api_key,
-        research_prompt,
-        use_search=False,
-        max_output_tokens=16000,
-    )
-    package = extract_text(first_response)
-    first_sources = grounding_sources(first_response)
-    log(f"Initial draft generated. Grounding URLs captured: {len(first_sources)}.")
-
-    log("Stage 2/3: conducting an adversarial scientific review.")
-    audit_prompt = (
-        AUDIT_PROMPT
-        + "\n\n--- PRODUCTION PACKAGE TO REVIEW ---\n\n"
-        + package
-    )
-    audit_response = request_gemini(
-        api_key,
-        audit_prompt,
-        use_search=False,
-        max_output_tokens=7000,
-    )
-    review = extract_text(audit_response)
-    audit_sources = grounding_sources(audit_response)
-
-    all_sources_by_url = {
-        item["url"]: item for item in first_sources + audit_sources
-    }
-    all_sources = list(all_sources_by_url.values())
-
-    log("Stage 3/3: assembling the report and publication gate.")
     final_output = (
-        package.rstrip()
+        package
         + "\n\n"
-        + render_sources(all_sources)
-        + "\n"
-        + "## INDEPENDENT AUTOMATED SCIENTIFIC REVIEW\n\n"
-        + review.strip()
-        + "\n"
+        + "\n".join(source_section)
+        + "\n\n## INDEPENDENT SCIENTIFIC REVIEW\n\n"
+        + review
+        + "\n\n## ENFORCED PUBLICATION GATE\n\n"
+        + "**HOLD**\n\n"
+        + "Automated source discovery and review have been completed, "
+        + "but full-text inspection and claim-by-claim evidence validation "
+        + "are not yet implemented. Human verification is required.\n"
     )
-
-    # A missing explicit verdict, or missing grounding sources, forces HOLD.
-    verdict_match = re.search(
-        r"(?im)^\s*(PASS|HOLD|REJECT)\s*$",
-        review,
-    )
-    if not verdict_match or not all_sources:
-        final_output = add_review_status(
-            final_output,
-            "## REVIEW VERDICT\nHOLD\n\n"
-            "## REVIEW SUMMARY\n"
-            "The automated review did not provide a clearly parseable verdict "
-            "or Google Search grounding URLs were unavailable. Manual checking "
-            "is required before visual production.",
-            len(all_sources),
-        )
-    else:
-        final_output = add_review_status(
-            final_output,
-            review,
-            len(all_sources),
-        )
 
     OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_FILE.write_text(final_output, encoding="utf-8")
 
-    log(f"Saved: {OUTPUT_FILE}")
-    log(f"Grounding source URLs: {len(all_sources)}")
-    log("Generation completed. Read the publication gate before using the package.")
+    log(f"Saved production package: {OUTPUT_FILE}")
+    log(f"Retrieved sources: {len(records)}")
+    log("Publication gate: HOLD")
+    log("Research-backed generation completed.")
 
 
 if __name__ == "__main__":
