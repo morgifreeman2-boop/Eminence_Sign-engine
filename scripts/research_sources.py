@@ -227,6 +227,8 @@ Venue: {record.get('venue') or 'Not supplied'}
 DOI: {record.get('doi') or 'Not supplied'}
 URL: {record.get('url') or 'Not supplied'}
 Evidence level: {record.get('evidence_level')}
+Screening flags: {', '.join(record.get('screening_flags', [])) or 'None detected'}
+Screening note: {record.get('screening_note', 'Human assessment required.')}
 Abstract: {record.get('abstract') or 'No abstract retrieved; metadata only.'}
 """
         )
