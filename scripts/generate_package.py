@@ -509,45 +509,107 @@ def main():
 
     log(f"Using Gemini model: {MODEL}")
 
-    # STAGE 1: TOPIC PLANNING
-    log("Stage 1/4: selecting a physics topic.")
+        # STAGE 1: IDEA GENERATION
+    log("Stage 1/5: generating 20 ideas.")
 
-    planner_prompt = """
-Choose one compelling physics topic for Eminence Sign.
+    ideas = generate_ideas()
 
-Choose from:
-- Classical Mechanics
-- Quantum Physics
-- Electromagnetism
-- General Relativity
+    if not isinstance(ideas, list) or len(ideas) != 20:
+        raise RuntimeError(
+            "Idea Generation Agent must return exactly 20 ideas."
+        )
 
-Choose a topic with enough established scientific literature to investigate.
+    for index, idea in enumerate(ideas, 1):
 
-Return ONLY valid JSON in this structure:
+        if not isinstance(idea, dict):
+            raise RuntimeError(
+                f"Idea {index} is not a valid object."
+            )
 
-{
-  "topic": "Specific topic",
-  "central_question": "One clear question",
-  "domain": "Physics domain",
-  "search_queries": [
-    "First scholarly search query",
-    "Second scholarly search query",
-    "Third scholarly search query"
-  ],
-  "reason": "Why this topic deserves a video"
-}
+        if not idea.get("statement") or not idea.get("introduction"):
+            raise RuntimeError(
+                f"Idea {index} is missing its statement or introduction."
+            )
 
-Do not write the script yet.
-"""
+    log("Idea Generation Agent returned exactly 20 valid ideas.")
 
-    planner_response = request_gemini(
-        api_key,
-        planner_prompt,
-        use_search=False,
-        max_output_tokens=2000
+    # STAGE 2: IDEA SELECTION
+    log("Stage 2/5: selecting the strongest idea.")
+
+    selection = select_idea(ideas)
+
+    if not isinstance(selection, dict):
+        raise RuntimeError(
+            "Idea Selection Agent returned an invalid result."
+        )
+
+    selected_number = selection.get("selected_idea_number")
+
+    if (
+        not isinstance(selected_number, int)
+        or isinstance(selected_number, bool)
+        or not 1 <= selected_number <= 20
+    ):
+        raise RuntimeError(
+            "Idea Selection Agent must select one of the 20 ideas "
+            "using selected_idea_number from 1 to 20."
+        )
+
+    selected_idea = ideas[selected_number - 1]
+
+    required_selection_fields = [
+        "central_question",
+        "search_queries",
+        "reason",
+    ]
+
+    for field in required_selection_fields:
+        if not selection.get(field):
+            raise RuntimeError(
+                f"Idea Selection Agent is missing: {field}"
+            )
+
+    if not isinstance(selection["search_queries"], list):
+        raise RuntimeError(
+            "The selected idea must include a list of research queries."
+        )
+
+    if len(selection["search_queries"]) < 2:
+        raise RuntimeError(
+            "At least two research queries are required."
+        )
+
+    plan = {
+        "topic": selected_idea["statement"],
+        "idea_statement": selected_idea["statement"],
+        "idea_introduction": selected_idea["introduction"],
+        "central_question": selection["central_question"],
+        "domain": selected_idea.get("domain", "Physics"),
+        "search_queries": selection["search_queries"],
+        "reason": selection["reason"],
+        "selected_idea_number": selected_number,
+    }
+
+    # Save all 20 ideas for traceability.
+    ideas_file = OUTPUT_FILE.parent / "generated-ideas.json"
+
+    ideas_file.parent.mkdir(parents=True, exist_ok=True)
+
+    ideas_file.write_text(
+        json.dumps(ideas, indent=2, ensure_ascii=False),
+        encoding="utf-8",
     )
 
-    plan = parse_topic_plan(extract_text(planner_response))
+    # Save the selected idea and its research plan.
+    selected_file = OUTPUT_FILE.parent / "selected-idea.json"
+
+    selected_file.write_text(
+        json.dumps(plan, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+    log(f"Selected idea {selected_number}/20.")
+    log(f"Selected topic: {plan['topic']}")
 
     # STAGE 2: INDEPENDENT SOURCE RETRIEVAL
     log("Stage 2/4: retrieving scientific literature.")
