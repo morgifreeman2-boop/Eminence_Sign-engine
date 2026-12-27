@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import traceback
@@ -111,6 +112,51 @@ def verify_research_json():
         SOURCES_FILE,
         "Research sources"
     )
+
+
+def inspect_independent_review():
+    """
+    Read the actual independent review from the generated package.
+    Missing or unreadable verdicts are treated as HOLD.
+    """
+
+    package_text = PACKAGE_FILE.read_text(encoding="utf-8")
+
+    review_match = re.search(
+        r"(?ims)^##\s+INDEPENDENT SCIENTIFIC REVIEW\s*$"
+        r"(.*?)"
+        r"(?=^##\s+ENFORCED PUBLICATION GATE\s*$|\Z)",
+        package_text
+    )
+
+    if not review_match:
+        return {
+            "status": "MISSING",
+            "verdict": "HOLD",
+            "reason": "Independent scientific review section was not found."
+        }
+
+    review_text = review_match.group(1)
+
+    verdict_match = re.search(
+        r"(?im)^##\s+REVIEW VERDICT\s*\n+\s*(PASS|HOLD|REJECT)\b",
+        review_text
+    )
+
+    if not verdict_match:
+        return {
+            "status": "UNREADABLE",
+            "verdict": "HOLD",
+            "reason": "A clear review verdict could not be extracted."
+        }
+
+    verdict = verdict_match.group(1).upper()
+
+    return {
+        "status": "READABLE",
+        "verdict": verdict,
+        "reason": "Independent review verdict successfully extracted."
+    }
 
 
 # --------------------------------------------------
