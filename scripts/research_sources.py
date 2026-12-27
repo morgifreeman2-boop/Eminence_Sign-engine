@@ -194,7 +194,11 @@ def retrieve_sources(queries, max_records=12):
                     found[key] = record
         time.sleep(0.3)
 
+    
     records = list(found.values())
+    for record in records:
+        screening = screen_source(record)
+        record.update(screening)
     records.sort(
         key=lambda x: (
             x.get("evidence_level") == "abstract_available",
