@@ -56,6 +56,59 @@ def reconstruct_abstract(index):
     return " ".join(words).strip()
 
 
+
+def screen_source(record):
+    """Flag potential source risks; this is not a quality verdict."""
+    title = (record.get("title") or "").lower()
+    abstract = (record.get("abstract") or "").lower()
+    venue = (record.get("venue") or "").lower()
+
+    text = f"{title} {abstract}"
+    flags = []
+
+    alternative_terms = [
+        "alternative theory of relativity",
+        "refutes general relativity",
+        "general relativity is wrong",
+        "yarman",
+        "yark theory",
+    ]
+
+    speculative_terms = [
+        "speculative",
+        "conjecture",
+        "hypothetical framework",
+        "proposed new theory",
+    ]
+
+    preprint_terms = [
+        "arxiv",
+        "preprint",
+        "working paper",
+    ]
+
+    if any(term in text for term in alternative_terms):
+        flags.append("ALTERNATIVE_OR_CRITICAL_THEORY")
+
+    if any(term in text for term in speculative_terms):
+        flags.append("POTENTIALLY_SPECULATIVE")
+
+    if any(term in venue for term in preprint_terms):
+        flags.append("PREPRINT_OR_REPOSITORY")
+
+    if not record.get("abstract"):
+        flags.append("ABSTRACT_MISSING")
+
+    return {
+        "screening_flags": flags,
+        "screening_note": (
+            "Requires human relevance and quality assessment."
+            if flags else
+            "No automatic warning detected; quality is still unverified."
+        )
+    }
+
+
 def crossref_search(query, rows=5):
     params = {
         "query": query, "rows": rows,
