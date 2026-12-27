@@ -104,47 +104,76 @@ MODELS = {
 
 AI_MODELS = {
 
+    # 1. IDEA GENERATION
     "idea_generation": {
         "model": "groq_gpt_oss_120b",
         "enabled": True,
     },
 
+    # 2. IDEA SELECTION
+    "idea_selection": {
+        "model": "gemini_flash_lite",
+        "enabled": True,
+    },
+
+    # 3. SCIENTIFIC RESEARCH
     "scientific_research": {
         "model": "gemini_flash_lite",
         "enabled": True,
     },
 
+    # 4. SCRIPTWRITING
     "scriptwriting": {
         "model": "groq_gpt_oss_120b",
         "enabled": True,
     },
 
+    # 5. STORYBOARD
     "storyboarding": {
         "model": "gemini_flash_lite",
         "enabled": True,
     },
 
+    # 6. IMAGE GENERATION
     "visual_generation": {
         "model": "flux_schnell",
-        "enabled": True,
+        "enabled": False,
     },
 
+    # 7. ANIMATION
+    "animation": {
+        "model": None,
+        "tool": "Animation provider",
+        "enabled": False,
+    },
+
+    # 8. VOICEOVER
     "voiceover": {
         "model": "elevenlabs_tts",
         "enabled": False,
     },
 
+    # 9. VIDEO EDITING
     "video_editing": {
         "model": None,
         "tool": "FFmpeg",
         "enabled": True,
     },
 
+    # 10. QUALITY CONTROL
     "quality_control": {
         "model": "gemini_flash_lite",
         "enabled": True,
     },
 
+    # 11. HUMAN APPROVAL
+    "approval": {
+        "model": None,
+        "tool": "GitHub approval and email notification",
+        "enabled": False,
+    },
+
+    # 12. PUBLISHING
     "publishing": {
         "model": None,
         "tool": "YouTube Data API",
@@ -152,7 +181,6 @@ AI_MODELS = {
     },
 
 }
-
 
 # ==================================================
 # 4. FALLBACK CONFIGURATION
