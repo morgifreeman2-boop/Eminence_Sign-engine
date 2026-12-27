@@ -28,7 +28,8 @@ from pathlib import Path
 from typing import Any
 
 
-from research_sources import retrieve_sources, format_sources, save_sources
+from agents.idea_generation import generate_ideas
+from agents.idea_selection import select_idea
 
 
 MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
