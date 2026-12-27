@@ -243,11 +243,39 @@ def main():
 
         report["outputs"]["research_sources"] = verify_research_json()
 
+                # Inspect the actual independent scientific review.
+        review_check = inspect_independent_review()
+        report["scientific_review"] = review_check
+
+        # Publication cannot be approved by this automated process.
+        # A rejection remains a rejection; everything else stays on HOLD.
+        if review_check["verdict"] == "REJECT":
+            report["publication_gate"] = "REJECT"
+        else:
+            report["publication_gate"] = "HOLD"
+
+        # Mark the review stage accurately.
         for stage in STAGES:
-            report["stages"][stage]["status"] = "COMPLETED"
+            if (
+                stage == "adversarial_scientific_review"
+                and review_check["status"] != "READABLE"
+            ):
+                report["stages"][stage]["status"] = "BLOCKED"
+            else:
+                report["stages"][stage]["status"] = "COMPLETED"
+
             report["stages"][stage]["finished_at"] = current_time()
 
         report["overall_status"] = "SUCCESS"
+
+        log(
+            f"Independent review verdict: "
+            f"{review_check['verdict']}"
+        )
+        log(
+            f"Review extraction status: "
+            f"{review_check['status']}"
+        )
 
         log("All currently implemented pipeline stages completed.")
 
