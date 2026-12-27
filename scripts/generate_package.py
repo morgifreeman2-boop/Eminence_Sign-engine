@@ -796,17 +796,18 @@ Be strict. Do not invent references or claim to have inspected full texts.
     ]
 
     for index, record in enumerate(records, 1):
-    source_section = [
-        "## RETRIEVED SCHOLARLY SOURCES",
-        "",
-        f"Total records: {len(records)}",
-        f"Records with abstracts: {abstract_count}",
-        "",
-        "These records are discovery results, not proof of full-text inspection.",
-        ""
-    ]
-
-    for index, record in enumerate(records, 1):
+        source_section.append(
+            f"### Source S{index}\n"
+            f"- Provider: {record.get('provider')}\n"
+            f"- Title: {record.get('title')}\n"
+            f"- Year: {record.get('year')}\n"
+            f"- DOI: {record.get('doi')}\n"
+            f"- Evidence: {record.get('evidence_level')}\n"
+            f"- Screening flags: {', '.join(record.get('screening_flags', [])) or 'None detected'}\n"
+            f"- Screening note: {record.get('screening_note', 'Human assessment required.')}\n"
+            f"- URL: {record.get('url')}\n"
+            f"- Abstract: {record.get('abstract') or 'Unavailable'}\n"
+        )
 
     final_output = (
         package
