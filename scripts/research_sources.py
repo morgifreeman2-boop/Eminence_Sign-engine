@@ -57,10 +57,11 @@ def reconstruct_abstract(index):
 
 
 
+
 def screen_source(record):
     """Flag potential source risks; this is not a quality verdict."""
     title = (record.get("title") or "").lower()
-    abstract = (record.get("abstract") or "").lower()
+    abstract = (record.get("abstract") or "").strip().lower()
     venue = (record.get("venue") or "").lower()
 
     text = f"{title} {abstract}"
@@ -72,6 +73,29 @@ def screen_source(record):
         "general relativity is wrong",
         "yarman",
         "yark theory",
+    ]
+
+    alternative_framework_terms = [
+        "reinterpretation",
+        "alternative framework",
+        "new theoretical framework",
+        "proposed framework",
+        "reformulation of",
+        "constructive reinterpretation",
+        "alternative formulation",
+    ]
+
+    critical_terms = [
+        "problematic",
+        "inconsistenc",
+        "paradox",
+        "contradiction",
+        "critique",
+        "criticiz",
+        "criticis",
+        "fails to",
+        "should not be taken literally",
+        "limitations of",
     ]
 
     speculative_terms = [
@@ -90,21 +114,29 @@ def screen_source(record):
     if any(term in text for term in alternative_terms):
         flags.append("ALTERNATIVE_OR_CRITICAL_THEORY")
 
+    if any(term in text for term in alternative_framework_terms):
+        flags.append("ALTERNATIVE_FRAMEWORK_REQUIRES_REVIEW")
+
+    if any(term in text for term in critical_terms):
+        flags.append("CRITICAL_OR_DISPUTED_INTERPRETATION_REQUIRES_REVIEW")
+
     if any(term in text for term in speculative_terms):
         flags.append("POTENTIALLY_SPECULATIVE")
 
     if any(term in venue for term in preprint_terms):
         flags.append("PREPRINT_OR_REPOSITORY")
 
-    if not record.get("abstract"):
-        flags.append("ABSTRACT_MISSING")
+    if len(abstract) < 80:
+        flags.append("ABSTRACT_MISSING_OR_TOO_SHORT")
 
     return {
         "screening_flags": flags,
         "screening_note": (
-            "Requires human relevance and quality assessment."
+            "One or more risk indicators detected. Human assessment required; "
+            "these flags do not establish that the source is unreliable."
             if flags else
-            "No automatic warning detected; quality is still unverified."
+            "No automatic warning detected; source relevance and quality "
+            "remain unverified."
         )
     }
 
