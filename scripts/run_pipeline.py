@@ -295,10 +295,8 @@ def main():
 
         report["finished_at"] = current_time()
 
-        # Publication remains on HOLD.
-        # Successful generation does not mean scientific approval.
-
-        report["publication_gate"] = "HOLD"
+                # The publication gate was determined after inspecting the review.
+        # Never change it merely because the workflow completed.
 
         save_report(report)
 
