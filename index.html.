@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eminence Sign Automation</title>
+</head>
+<body>
+    <h1>Eminence Sign Automation</h1>
+
+    <p>
+        Eminence Sign Automation is a privately operated
+        content-production system for the Eminence Sign
+        YouTube channel.
+    </p>
+
+    <h2>What the application does</h2>
+
+    <p>
+        The application assists with researching scientific
+        topics, preparing educational scripts, generating
+        visual content, and producing YouTube videos.
+    </p>
+
+    <p>
+        The application uses Google OAuth 2.0 to obtain
+        permission to upload approved videos to the
+        authorized YouTube channel.
+    </p>
+
+    <p>
+        Videos are uploaded only after explicit approval
+        by the channel owner.
+    </p>
+
+    <h2>Privacy and terms</h2>
+
+    <p>
+        <a href="privacy.html">Privacy Policy</a>
+    </p>
+
+    <p>
+        <a href="terms.html">Terms of Service</a>
+    </p>
+
+    <p>
+        This application is independently operated and is
+        not affiliated with or endorsed by Google or YouTube.
+    </p>
+</body>
+</html>
