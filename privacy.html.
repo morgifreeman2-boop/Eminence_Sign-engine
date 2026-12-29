@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy - Eminence Sign Automation</title>
+</head>
+<body>
+    <h1>Privacy Policy</h1>
+
+    <p>Last updated: December 28, 2026</p>
+
+    <h2>1. Introduction</h2>
+
+    <p>
+        Eminence Sign Automation is a privately operated
+        application used to produce educational videos
+        for the Eminence Sign YouTube channel.
+    </p>
+
+    <h2>2. Google Account Information</h2>
+
+    <p>
+        The application uses Google OAuth 2.0 to obtain
+        authorization to upload videos to the YouTube
+        channel selected by the account owner.
+    </p>
+
+    <p>
+        The application requests the YouTube upload
+        permission:
+        https://www.googleapis.com/auth/youtube.upload
+    </p>
+
+    <p>
+        Google authorization credentials and refresh tokens
+        are stored as encrypted GitHub Actions secrets and
+        are used by the automated workflow to perform
+        authorized upload operations.
+    </p>
+
+    <h2>3. How Information Is Used</h2>
+
+    <p>
+        Google authorization is used solely to perform
+        YouTube upload operations authorized by the account
+        owner.
+    </p>
+
+    <p>
+        The application does not sell Google user data or
+        use it for advertising.
+    </p>
+
+    <h2>4. Data Storage and Sharing</h2>
+
+    <p>
+        Authentication credentials are stored using
+        GitHub repository secrets. Video production files
+        and workflow artifacts may be processed and stored
+        through GitHub Actions.
+    </p>
+
+    <p>
+        Information is transmitted to Google when necessary
+        to perform authorized YouTube API operations.
+        GitHub and Google process information under their
+        respective privacy policies and service terms.
+    </p>
+
+    <h2>5. Data Security</h2>
+
+    <p>
+        Reasonable measures are used to protect
+        authentication credentials. Credentials should
+        never be published in source code or shared
+        publicly.
+    </p>
+
+    <h2>6. Revoking Access</h2>
+
+    <p>
+        Users can revoke the application's Google account
+        access through their Google Account security
+        settings.
+    </p>
+
+    <h2>7. Contact</h2>
+
+    <p>
+        For privacy questions, contact the application
+        operator through the contact information provided
+        by the Eminence Sign channel owner.
+    </p>
+
+    <p>
+        This application is independently operated and
+        is not affiliated with Google or YouTube.
+    </p>
+
+    <p>
+        <a href="index.html">Home</a>
+    </p>
+</body>
+</html>
