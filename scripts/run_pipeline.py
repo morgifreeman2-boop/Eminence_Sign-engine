@@ -15,10 +15,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+ROOT = Path(__file__).resolve().parent.parent
+
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 from agents.idea_generation import generate_ideas
 from agents.idea_selection import select_idea
 from research_sources import retrieve_sources, format_sources, save_sources
-
 
 # ==================================================
 # CONFIGURATION
@@ -732,4 +736,119 @@ Be strict. Do not invent references or claim to have inspected full texts.
         source_section = [
             "## RETRIEVED SCHOLARLY SOURCES",
             "",
-            f"Total records: {l}
+            f"Total records: {len(records)}",
+            "",
+            f"Records containing abstracts: {abstract_count}",
+            "",
+            research_text.strip(),
+        ]
+
+        review_section = [
+            "## INDEPENDENT SCIENTIFIC REVIEW",
+            "",
+            review.strip(),
+        ]
+
+        review_result = inspect_independent_review()
+
+        publication_gate = review_result["verdict"]
+
+        if publication_gate not in ("HOLD", "REJECT"):
+            publication_gate = "HOLD"
+
+        gate_section = [
+            "## ENFORCED PUBLICATION GATE",
+            "",
+            f"**PUBLICATION STATUS: {publication_gate}**",
+            "",
+            "This production package has not been approved for publication.",
+            "Human verification is required.",
+            "No automatic publishing is permitted.",
+        ]
+
+        final_package = "\n\n".join([
+            package.strip(),
+            "\n".join(source_section),
+            "\n".join(review_section),
+            "\n".join(gate_section),
+        ])
+
+        PACKAGE_FILE.parent.mkdir(
+            parents=True,
+            exist_ok=True,
+        )
+
+        PACKAGE_FILE.write_text(
+            final_package + "\n",
+            encoding="utf-8",
+        )
+
+        report["outputs"]["production_package"] = verify_file(
+            PACKAGE_FILE,
+            "Final production package",
+        )
+
+        report["outputs"]["independent_review"] = {
+            "status": review_result["status"],
+            "verdict": review_result["verdict"],
+            "reason": review_result["reason"],
+        }
+
+        finish_stage(
+            report,
+            "adversarial_scientific_review",
+        )
+
+        finish_stage(
+            report,
+            "production_package_generation",
+        )
+
+        report["publication_gate"] = publication_gate
+        report["overall_status"] = "COMPLETED"
+        report["finished_at"] = current_time()
+
+        save_report(report)
+
+        log("Production package completed.")
+        log(f"Publication gate: {publication_gate}")
+        log(f"Package: {PACKAGE_FILE}")
+
+    except Exception as exc:
+
+        error_message = str(exc)
+
+        log(f"PIPELINE FAILED: {error_message}")
+
+        report["errors"].append({
+            "message": error_message,
+            "traceback": traceback.format_exc(),
+            "timestamp": current_time(),
+        })
+
+        for stage, details in report["stages"].items():
+
+            if details["status"] == "RUNNING":
+                finish_stage(
+                    report,
+                    stage,
+                    "FAILED",
+                )
+
+        report["overall_status"] = "FAILED"
+        report["publication_gate"] = "HOLD"
+        report["finished_at"] = current_time()
+
+        save_report(report)
+
+        raise
+
+
+if __name__ == "__main__":
+
+    try:
+        main()
+
+    except Exception:
+        traceback.print_exc()
+        sys.exit(1)
