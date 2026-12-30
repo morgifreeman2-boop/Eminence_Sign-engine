@@ -732,4 +732,4 @@ Be strict. Do not invent references or claim to have inspected full texts.
         source_section = [
             "## RETRIEVED SCHOLARLY SOURCES",
             "",
-            f"Total records: {l
+            f"Total records: {l}
