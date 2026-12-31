@@ -676,7 +676,7 @@ Do not claim human approval is required.
         review_prompt = f"""
 You are an independent adversarial scientific reviewer.
 
-Your job is to find errors, not praise the production package.
+Your responsibility is to evaluate scientific accuracy rigorously.
 
 TOPIC:
 {json.dumps(plan, indent=2, ensure_ascii=False)}
@@ -687,11 +687,10 @@ RETRIEVED SOURCES:
 PRODUCTION PACKAGE:
 {package}
 
-Check:
-
+Evaluate:
 1. Physical mechanisms and reference frames.
 2. Equations, units and assumptions.
-3. Whether conclusions follow from the evidence.
+3. Whether conclusions follow from evidence.
 4. Whether sources support attributed claims.
 5. Whether narration exaggerates established knowledge.
 6. Whether diagrams imply false mechanisms.
@@ -700,13 +699,7 @@ Check:
 Return exactly these headings:
 
 ## REVIEW VERDICT
-
-Choose exactly one:
-- PASS: No blocking scientific errors; claims are supported by supplied evidence.
-- HOLD: Important uncertainties or evidence gaps remain.
-- REJECT: Serious scientific errors or misleading claims exist.
-
-PASS is permitted only when the package satisfies every scientific requirement.
+PASS, HOLD or REJECT.
 
 ## BLOCKING SCIENTIFIC ERRORS
 
@@ -720,7 +713,15 @@ PASS is permitted only when the package satisfies every scientific requirement.
 
 ## REVIEW SUMMARY
 
-Be strict. Do not invent references or claim to have inspected full texts.
+PASS only if no blocking scientific errors remain and all
+important factual claims are supported by the supplied evidence.
+
+HOLD if significant uncertainties or evidence gaps remain.
+
+REJECT if serious scientific errors or misleading claims exist.
+
+Never invent references or claim to have inspected full papers
+when only abstracts were supplied.
 """
 
         review_response = request_gemini(
