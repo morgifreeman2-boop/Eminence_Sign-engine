@@ -332,7 +332,7 @@ FALLBACKS = {
 
 
 # ==================================================
-# 5. API ACCESS FUNCTIONS
+# 6. API ACCESS FUNCTIONS
 # ==================================================
 
 def get_stage_config(stage):
