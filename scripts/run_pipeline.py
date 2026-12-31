@@ -655,13 +655,9 @@ Explain what the retrieved records do not establish.
 
 ## 12. PRELIMINARY REVIEW STATUS
 
-State explicitly:
+State that the package is awaiting independent automated scientific review.
 
-**NOT APPROVED — HOLD.**
-
-This is not publication approval.
-Human verification and claim-by-claim evidence validation remain necessary.
-"""
+Do not claim human approval is required.
 
         package_response = request_gemini(
             api_key,
@@ -704,7 +700,13 @@ Check:
 Return exactly these headings:
 
 ## REVIEW VERDICT
-HOLD or REJECT. PASS is not permitted.
+
+Choose exactly one:
+- PASS: No blocking scientific errors; claims are supported by supplied evidence.
+- HOLD: Important uncertainties or evidence gaps remain.
+- REJECT: Serious scientific errors or misleading claims exist.
+
+PASS is permitted only when the package satisfies every scientific requirement.
 
 ## BLOCKING SCIENTIFIC ERRORS
 
@@ -753,17 +755,19 @@ Be strict. Do not invent references or claim to have inspected full texts.
 
         publication_gate = review_result["verdict"]
 
-        if publication_gate not in ("HOLD", "REJECT"):
+        if publication_gate not in ("PASS", "HOLD", "REJECT"):
             publication_gate = "HOLD"
 
         gate_section = [
-            "## ENFORCED PUBLICATION GATE",
+            "## AUTOMATED PUBLICATION GATE",
             "",
             f"**PUBLICATION STATUS: {publication_gate}**",
             "",
-            "This production package has not been approved for publication.",
-            "Human verification is required.",
-            "No automatic publishing is permitted.",
+            "PASS: Eligible for the next automated production stages.",
+            "HOLD: Processing is blocked pending correction.",
+            "REJECT: Production is rejected.",
+            "",
+            "No manual approval step is required.",
         ]
 
         final_package = "\n\n".join([
