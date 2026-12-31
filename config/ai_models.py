@@ -183,7 +183,142 @@ AI_MODELS = {
 }
 
 # ==================================================
-# 4. FALLBACK CONFIGURATION
+# 4. ANIMATION API PROVIDERS
+# ==================================================
+#
+# IMPORTANT:
+# These are integration candidates, NOT ten verified free services.
+# Only enable a provider after:
+#   1. Confirming image-to-video API access on your account.
+#   2. Checking its current free-credit offer and per-second price.
+#   3. Testing that the returned video has no visible watermark.
+#   4. Checking commercial-use terms for YouTube monetization.
+#   5. Creating its adapter in agents/animation_providers/.
+#
+# The animator expects each enabled provider's adapter to implement:
+#   submit_animation(job_payload, provider_config)
+#   get_animation_status(job_id, provider_config)
+#   download_animation(job_id, provider_config, destination)
+#
+# Do NOT set watermark_free=True based only on a marketing claim.
+# Confirm it with an actual output and the provider's terms first.
+
+ANIMATION_PROVIDERS = [
+
+    {
+        "name": "Novita AI - Wan 2.7 Image-to-Video",
+        "adapter": "agents.animation_providers.novita",
+        "enabled": False,
+        "api_key_env": "NOVITA_API_KEY",
+        "base_url": "https://api.novita.ai",
+        "model_id": "wan2.7-i2v",
+        "watermark_free": False,  # Verify before enabling.
+        "free_status": "New-account promotional credits may be available; usage is paid after credits.",
+    },
+
+    {
+        "name": "PiAPI - Hailuo / Luma video",
+        "adapter": "agents.animation_providers.piapi",
+        "enabled": False,
+        "api_key_env": "PIAPI_API_KEY",
+        "base_url": "https://api.piapi.ai",
+        "model_id": "hailuo",
+        "watermark_free": False,  # Verify before enabling.
+        "free_status": "New accounts have been advertised with a small signup credit; not free ongoing.",
+    },
+
+    {
+        "name": "fal.ai - Image-to-Video model APIs",
+        "adapter": "agents.animation_providers.fal",
+        "enabled": False,
+        "api_key_env": "FAL_KEY",
+        "base_url": "https://queue.fal.run",
+        "model_id": "fal-ai/wan/v2.7/image-to-video",
+        "watermark_free": False,  # Verify the selected model/output.
+        "free_status": "Prepaid usage; selected models are billed per generated second.",
+    },
+
+    {
+        "name": "LTX - LTX-2.5 Image-to-Video",
+        "adapter": "agents.animation_providers.ltx",
+        "enabled": False,
+        "api_key_env": "LTX_API_KEY",
+        "base_url": "https://api.ltx.io",
+        "model_id": "ltx-2-5-fast",
+        "watermark_free": False,  # Docs describe an invisible watermark.
+        "free_status": "Paid API credits; not a free ongoing API.",
+    },
+
+    {
+        "name": "Runway API - Wan / video models",
+        "adapter": "agents.animation_providers.runway",
+        "enabled": False,
+        "api_key_env": "RUNWAYML_API_SECRET",
+        "base_url": "https://api.dev.runwayml.com",
+        "model_id": "wan3",
+        "watermark_free": False,  # Verify the exact endpoint and output.
+        "free_status": "Requires a funded API balance; pay-per-generation.",
+    },
+
+    {
+        "name": "Hugging Face Inference Providers",
+        "adapter": "agents.animation_providers.huggingface",
+        "enabled": False,
+        "api_key_env": "HF_TOKEN",
+        "base_url": "https://router.huggingface.co",
+        "model_id": "SET_A_SUPPORTED_IMAGE_TO_VIDEO_MODEL",
+        "watermark_free": False,  # Verify model/provider output terms.
+        "free_status": "Current free accounts have no recurring inference-provider credits; paid credits/PRO required.",
+    },
+
+    {
+        "name": "Replicate - hosted video models",
+        "adapter": "agents.animation_providers.replicate",
+        "enabled": False,
+        "api_key_env": "REPLICATE_API_TOKEN",
+        "base_url": "https://api.replicate.com",
+        "model_id": "SET_A_SUPPORTED_IMAGE_TO_VIDEO_MODEL",
+        "watermark_free": False,  # Verify model license and output.
+        "free_status": "Usage-based billing; do not assume free API generations.",
+    },
+
+    {
+        "name": "Alibaba Cloud Model Studio - Wan",
+        "adapter": "agents.animation_providers.dashscope",
+        "enabled": False,
+        "api_key_env": "DASHSCOPE_API_KEY",
+        "base_url": "https://dashscope-intl.aliyuncs.com/api/v1",
+        "model_id": "SET_A_CURRENT_WAN_IMAGE_TO_VIDEO_MODEL",
+        "watermark_free": False,  # Verify account region, model and output.
+        "free_status": "Check region-specific trial credits and current model pricing.",
+    },
+
+    {
+        "name": "Segmind - hosted video models",
+        "adapter": "agents.animation_providers.segmind",
+        "enabled": False,
+        "api_key_env": "SEGMIND_API_KEY",
+        "base_url": "https://api.segmind.com",
+        "model_id": "SET_A_SUPPORTED_IMAGE_TO_VIDEO_MODEL",
+        "watermark_free": False,  # Verify model terms and output.
+        "free_status": "Check current account credits and model-specific pricing.",
+    },
+
+    {
+        "name": "SiliconFlow - hosted video models",
+        "adapter": "agents.animation_providers.siliconflow",
+        "enabled": False,
+        "api_key_env": "SILICONFLOW_API_KEY",
+        "base_url": "https://api.siliconflow.com",
+        "model_id": "SET_A_SUPPORTED_IMAGE_TO_VIDEO_MODEL",
+        "watermark_free": False,  # Verify image-to-video endpoint availability.
+        "free_status": "Check current video-model availability, account credits and pricing.",
+    },
+
+]
+
+# ==================================================
+# 5. FALLBACK CONFIGURATION
 # ==================================================
 
 FALLBACKS = {
