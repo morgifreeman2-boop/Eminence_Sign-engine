@@ -82,7 +82,74 @@ def log(message: str) -> None:
 
 
 # ==================================================
-# 5. HTTP REQUEST HANDLER
+# 5. ANIMATION PROVIDER CREDENTIALS
+# ==================================================
+
+ANIMATION_API_KEY_ENV = {
+    "huggingface": "HF_TOKEN",
+    "ltx": "LTX_API_KEY",
+    "novita": "NOVITA_API_KEY",
+    "piapi": "PIAPI_API_KEY",
+    "replicate": "REPLICATE_API_TOKEN",
+    "runway": "RUNWAYML_API_SECRET",
+    "segmind": "SEGMIND_API_KEY",
+}
+
+
+def get_animation_api_key(provider_id: str) -> str:
+    """
+    Retrieve an animation provider API key securely.
+
+    API keys are read from environment variables.
+    Never store API keys directly in Python source code.
+    """
+
+    provider_id = provider_id.lower().strip()
+
+    if provider_id not in ANIMATION_API_KEY_ENV:
+        raise AIConnectorError(
+            f"Unsupported animation provider: {provider_id}"
+        )
+
+    env_name = ANIMATION_API_KEY_ENV[provider_id]
+    api_key = os.getenv(env_name)
+
+    if not api_key:
+        raise AuthenticationError(
+            f"Missing API key for {provider_id}. "
+            f"Set environment variable: {env_name}"
+        )
+
+    return api_key.strip()
+
+
+def check_animation_credentials() -> dict:
+    """
+    Check which animation provider credentials are available.
+
+    Does not make API requests or reveal secret values.
+    """
+
+    results = {}
+
+    for provider_id, env_name in ANIMATION_API_KEY_ENV.items():
+
+        api_key_present = bool(os.getenv(env_name))
+
+        results[provider_id] = {
+            "status": (
+                "CREDENTIAL_PRESENT"
+                if api_key_present
+                else "MISSING_API_KEY"
+            ),
+            "environment_variable": env_name,
+            "api_key_present": api_key_present,
+        }
+
+    return results
+
+# ==================================================
+# 6. HTTP REQUEST HANDLER
 # ==================================================
 
 def send_request(url: str, payload: dict, headers: dict) -> dict:
@@ -186,7 +253,7 @@ def send_request(url: str, payload: dict, headers: dict) -> dict:
 
 
 # ==================================================
-# 6. GEMINI RESPONSE HANDLER
+# 7. GEMINI RESPONSE HANDLER
 # ==================================================
 
 def extract_gemini_text(response: dict) -> str:
@@ -230,7 +297,7 @@ def extract_gemini_text(response: dict) -> str:
 
 
 # ==================================================
-# 7. OPENAI-COMPATIBLE RESPONSE HANDLER
+# 8. OPENAI-COMPATIBLE RESPONSE HANDLER
 # ==================================================
 
 def extract_chat_text(response: dict) -> str:
@@ -269,7 +336,7 @@ def extract_chat_text(response: dict) -> str:
 
 
 # ==================================================
-# 8. GEMINI REQUEST
+# 9. GEMINI REQUEST
 # ==================================================
 
 def request_gemini(
@@ -316,7 +383,7 @@ def request_gemini(
 
 
 # ==================================================
-# 9. GROQ / OPENROUTER REQUEST
+# 10. GROQ / OPENROUTER REQUEST
 # ==================================================
 
 def request_chat_provider(
@@ -365,7 +432,7 @@ def request_chat_provider(
 
 
 # ==================================================
-# 10. MAIN AGENT INTERFACE
+# 11. MAIN AGENT INTERFACE
 # ==================================================
 
 def generate_text(
@@ -477,7 +544,7 @@ def generate_text(
 
 
 # ==================================================
-# 11. CONFIGURATION CHECK
+# 12. CONFIGURATION CHECK
 # ==================================================
 
 def check_stage(stage: str) -> dict:
