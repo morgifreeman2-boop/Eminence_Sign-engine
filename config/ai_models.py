@@ -122,55 +122,54 @@ AI_MODELS = {
         "enabled": True,
     },
 
-    # 4. SCRIPTWRITING
+    #4. ENTERTAINMENT RATING
+    "entertainment_rating": {
+    "enabled": True,
+    "model": "groq_gpt_oss_120b",
+    },
+    
+    # 5. SCRIPTWRITING
     "scriptwriting": {
         "model": "groq_gpt_oss_120b",
         "enabled": True,
     },
 
-    # 5. STORYBOARD
+    # 6. STORYBOARD
     "storyboarding": {
         "model": "gemini_flash_lite",
         "enabled": True,
     },
 
-    # 6. IMAGE GENERATION
+    # 7. IMAGE GENERATION
     "visual_generation": {
         "model": "flux_schnell",
         "enabled": False,
     },
 
-    # 7. ANIMATION
+    # 8. ANIMATION
     "animation": {
         "model": None,
         "tool": "Animation provider",
         "enabled": False,
     },
 
-    # 8. VOICEOVER
+    # 9. VOICEOVER
     "voiceover": {
         "model": "elevenlabs_tts",
         "enabled": False,
     },
 
-    # 9. VIDEO EDITING
+    # 10. VIDEO EDITING
     "video_editing": {
         "model": None,
         "tool": "FFmpeg",
         "enabled": True,
     },
 
-    # 10. QUALITY CONTROL
+    # 11. QUALITY CONTROL
     "quality_control": {
         "model": "gemini_flash_lite",
         "enabled": True,
-    },
-
-    # 11. HUMAN APPROVAL
-    "approval": {
-        "model": None,
-        "tool": "GitHub approval and email notification",
-        "enabled": False,
     },
 
     # 12. PUBLISHING
