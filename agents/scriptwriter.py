@@ -384,6 +384,7 @@ about reality, not merely collecting interesting facts.
 # RETRIEVED SCIENTIFIC RESEARCH
 
 {research_json}
+{revision_context}
 
 # PRIMARY OBJECTIVE
 
