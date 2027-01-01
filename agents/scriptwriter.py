@@ -279,6 +279,7 @@ def _validate_script(result: Any) -> dict:
 def write_script(
     topic_plan: dict,
     research_records: list[dict],
+    revision_feedback: dict | None = None,
 ) -> dict:
 
     if not isinstance(topic_plan, dict):
@@ -319,6 +320,25 @@ def write_script(
         ensure_ascii=False,
         indent=2,
     )
+
+revision_context = ""
+
+if revision_feedback:
+    revision_context = f"""
+# ENTERTAINMENT RATING AGENT CORRECTIONS
+
+{json.dumps(revision_feedback, ensure_ascii=False, indent=2)}
+
+You must address the priority corrections.
+
+Preserve the scientifically valid strengths identified by
+the Entertainment Rating Agent.
+
+Do not introduce unsupported claims or weaken the
+central conceptual breakthrough.
+
+Return the complete revised script using the original JSON schema.
+"""
 
     prompt = f"""
 # ROLE
