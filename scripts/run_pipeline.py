@@ -379,20 +379,14 @@ def finish_stage(
 # MAIN PIPELINE
 # ==================================================
 
+
 def main():
-
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
-
-    if not api_key:
-        raise RuntimeError("GEMINI_API_KEY is missing.")
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    log(f"Using Gemini model: {MODEL}")
-
     report = {
         "pipeline": PIPELINE_NAME,
-        "version": PIPELINE_VERSION,
+        "version": "3.0",
         "started_at": current_time(),
         "finished_at": None,
         "overall_status": "RUNNING",
@@ -409,388 +403,384 @@ def main():
             "finished_at": None,
         }
 
+    MAX_CONCEPT_ATTEMPTS = 3
+    MAX_SCRIPT_REVISIONS = 2
+
+    def save_json(filename, data):
+        path = OUTPUT_DIR / filename
+        path.write_text(
+            json.dumps(
+                data,
+                indent=2,
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+        return verify_file(path, filename)
+
     try:
 
-        # ==========================================
-        # STAGE 1: IDEA GENERATION
-        # ==========================================
-
-        start_stage(report, "idea_generation")
-
-        ideas = generate_ideas()
-
-        if not isinstance(ideas, list) or len(ideas) != 20:
-            raise RuntimeError(
-                "Idea Generation Agent must return exactly 20 ideas."
-            )
-
-        for index, idea in enumerate(ideas, 1):
-
-            if not isinstance(idea, dict):
-                raise RuntimeError(
-                    f"Idea {index} is not a valid object."
-                )
-
-            if not idea.get("statement") or not idea.get("introduction"):
-                raise RuntimeError(
-                    f"Idea {index} is missing required fields."
-                )
-
-        ideas_file = OUTPUT_DIR / "generated-ideas.json"
-
-        ideas_file.write_text(
-            json.dumps(ideas, indent=2, ensure_ascii=False),
-            encoding="utf-8",
-        )
-
-        report["outputs"]["generated_ideas"] = verify_file(
-            ideas_file,
-            "Generated ideas",
-        )
-
-        finish_stage(report, "idea_generation")
+        approved_script = None
+        storyboard = None
+        records = None
+        plan = None
+        rating = None
 
         # ==========================================
-        # STAGE 2: IDEA SELECTION
+        # CONCEPT RESTART LOOP
         # ==========================================
 
-        start_stage(report, "idea_selection")
-
-        selection = select_idea(ideas)
-
-        if not isinstance(selection, dict):
-            raise RuntimeError(
-                "Idea Selection Agent returned an invalid result."
-            )
-
-        selected_number = selection.get("selected_idea_number")
-
-        if (
-            not isinstance(selected_number, int)
-            or isinstance(selected_number, bool)
-            or not 1 <= selected_number <= 20
+        for concept_attempt in range(
+            1,
+            MAX_CONCEPT_ATTEMPTS + 1,
         ):
-            raise RuntimeError(
-                "Selected idea number must be between 1 and 20."
+
+            log(
+                f"Starting concept attempt "
+                f"{concept_attempt}/{MAX_CONCEPT_ATTEMPTS}."
             )
 
-        for field in [
-            "central_question",
-            "search_queries",
-            "reason",
-        ]:
-            if not selection.get(field):
+            # ======================================
+            # STAGE 1: IDEA GENERATION
+            # ======================================
+
+            start_stage(report, "idea_generation")
+
+            ideas = generate_ideas()
+
+            if not isinstance(ideas, list) or len(ideas) != 20:
                 raise RuntimeError(
-                    f"Idea Selection Agent is missing: {field}"
+                    "Idea Generation Agent must return exactly 20 ideas."
                 )
 
-        if (
-            not isinstance(selection["search_queries"], list)
-            or len(selection["search_queries"]) < 2
-        ):
-            raise RuntimeError(
-                "At least two research queries are required."
+            for index, idea in enumerate(ideas, 1):
+
+                if (
+                    not isinstance(idea, dict)
+                    or not idea.get("statement")
+                    or not idea.get("introduction")
+                ):
+                    raise RuntimeError(
+                        f"Idea {index} is invalid."
+                    )
+
+            report["outputs"]["generated_ideas"] = save_json(
+                "generated-ideas.json",
+                ideas,
             )
 
-        selected_idea = ideas[selected_number - 1]
+            finish_stage(report, "idea_generation")
 
-        plan = {
-            "topic": selected_idea["statement"],
-            "idea_statement": selected_idea["statement"],
-            "idea_introduction": selected_idea["introduction"],
-            "central_question": selection["central_question"],
-            "domain": selected_idea.get("domain", "Physics"),
-            "search_queries": selection["search_queries"],
-            "reason": selection["reason"],
-            "selected_idea_number": selected_number,
-        }
+            # ======================================
+            # STAGE 2: IDEA SELECTION
+            # ======================================
 
-        selected_file = OUTPUT_DIR / "selected-idea.json"
+            start_stage(report, "idea_selection")
 
-        selected_file.write_text(
-            json.dumps(plan, indent=2, ensure_ascii=False),
-            encoding="utf-8",
-        )
+            selection = select_idea(ideas)
 
-        report["outputs"]["selected_idea"] = verify_file(
-            selected_file,
-            "Selected idea",
-        )
+            if not isinstance(selection, dict):
+                raise RuntimeError(
+                    "Idea Selection Agent returned an invalid result."
+                )
 
-        log(f"Selected idea {selected_number}/20.")
-        log(f"Selected topic: {plan['topic']}")
+            selected_number = selection["selected_idea_number"]
 
-        finish_stage(report, "idea_selection")
+            if not 1 <= selected_number <= 20:
+                raise RuntimeError(
+                    "Selected idea number is invalid."
+                )
 
-        # ==========================================
-        # STAGE 3: SCIENTIFIC RESEARCH
-        # ==========================================
+            selected_idea = ideas[selected_number - 1]
 
-        start_stage(report, "scientific_research")
+            plan = {
+                "topic": selected_idea["statement"],
+                "idea_statement": selected_idea["statement"],
+                "idea_introduction": selected_idea["introduction"],
+                "central_question": selection["central_question"],
+                "domain": selected_idea.get(
+                    "domain",
+                    "Physics",
+                ),
+                "search_queries": selection["search_queries"],
+                "reason": selection["reason"],
+                "selected_idea_number": selected_number,
+                "concept_attempt": concept_attempt,
+            }
 
-        records = retrieve_sources(plan["search_queries"])
-
-        if not isinstance(records, list) or not records:
-            raise RuntimeError(
-                "Scientific research returned no valid records."
+            report["outputs"]["selected_idea"] = save_json(
+                "selected-idea.json",
+                plan,
             )
 
-        save_sources(records)
+            log(f"Selected topic: {plan['topic']}")
 
-        research_text = format_sources(records)
+            finish_stage(report, "idea_selection")
 
-        abstract_count = sum(
-            1 for record in records
-            if record.get("abstract")
+            # ======================================
+            # STAGE 3: SCIENTIFIC RESEARCH
+            # ======================================
+
+            start_stage(report, "scientific_research")
+
+            records = retrieve_sources(
+                plan["search_queries"]
+            )
+
+            if not isinstance(records, list) or not records:
+                raise RuntimeError(
+                    "Scientific research returned no valid records."
+                )
+
+            save_sources(records)
+
+            research_text = format_sources(records)
+
+            report["outputs"]["research_sources"] = (
+                verify_research_json()
+            )
+
+            log(
+                f"Retrieved {len(records)} scientific records."
+            )
+
+            finish_stage(report, "scientific_research")
+
+            # ======================================
+            # SCRIPT AND RATING ROUTING LOOP
+            # ======================================
+
+            revision_number = 0
+            revision_feedback = None
+            restart_requested = False
+
+            while True:
+
+                # ==================================
+                # STAGE 4: SCRIPTWRITING
+                # ==================================
+
+                start_stage(report, "scriptwriting")
+
+                script = write_script(
+                    topic_plan=plan,
+                    research_records=records,
+                    revision_feedback=revision_feedback,
+                )
+
+                if not isinstance(script, dict):
+                    raise RuntimeError(
+                        "Scriptwriter Agent returned an invalid script."
+                    )
+
+                finish_stage(report, "scriptwriting")
+
+                report["outputs"]["script"] = save_json(
+                    "script.json",
+                    script,
+                )
+
+                # ==================================
+                # STAGE 5: ENTERTAINMENT RATING
+                # ==================================
+
+                start_stage(report, "entertainment_rating")
+
+                rating = evaluate_script(
+                    script=script,
+                    topic_plan=plan,
+                    research_records=records,
+                    revision_number=revision_number,
+                    max_script_revisions=MAX_SCRIPT_REVISIONS,
+                )
+
+                route = get_workflow_route(rating)
+
+                report["outputs"]["entertainment_rating"] = (
+                    save_json(
+                        "entertainment-rating.json",
+                        rating,
+                    )
+                )
+
+                log(
+                    f"Entertainment rating: "
+                    f"{rating['decision']}"
+                )
+
+                log(
+                    f"Overall score: "
+                    f"{rating.get('overall_score')}"
+                )
+
+                finish_stage(
+                    report,
+                    "entertainment_rating",
+                )
+
+                # ==================================
+                # ROUTE 1: APPROVE
+                # ==================================
+
+                if route == "storyboard_agent":
+
+                    approved_script = rating.get(
+                        "approved_script"
+                    )
+
+                    if not isinstance(approved_script, dict):
+                        raise RuntimeError(
+                            "Rating Agent approved the script "
+                            "but did not return approved_script."
+                        )
+
+                    log(
+                        "Script approved. "
+                        "Passing it to Storyboard Agent."
+                    )
+
+                    break
+
+                # ==================================
+                # ROUTE 2: REVISE SCRIPT
+                # ==================================
+
+                elif route == "scriptwriter_agent":
+
+                    revision_feedback = (
+                        get_scriptwriter_revision_instructions(
+                            rating
+                        )
+                    )
+
+                    revision_number += 1
+
+                    log(
+                        f"Script revision "
+                        f"{revision_number}/{MAX_SCRIPT_REVISIONS}."
+                    )
+
+                    log(
+                        "Sending structured feedback "
+                        "back to Scriptwriter Agent."
+                    )
+
+                    continue
+
+                # ==================================
+                # ROUTE 3: RESTART IDEAS
+                # ==================================
+
+                elif route == "idea_generation_agent":
+
+                    log(
+                        "Rating Agent rejected the current concept. "
+                        "Restarting idea generation."
+                    )
+
+                    log(
+                        f"Restart reason: "
+                        f"{rating.get('restart_reason', 'Not supplied')}"
+                    )
+
+                    restart_requested = True
+
+                    break
+
+                else:
+
+                    raise RuntimeError(
+                        f"Unknown workflow route: {route}"
+                    )
+
+            # ======================================
+            # HANDLE CONCEPT RESTART
+            # ======================================
+
+            if restart_requested:
+
+                if concept_attempt >= MAX_CONCEPT_ATTEMPTS:
+                    raise RuntimeError(
+                        "Maximum concept attempts exhausted. "
+                        "No script received approval."
+                    )
+
+                continue
+
+            # An approved script means the concept loop ends.
+            if approved_script is not None:
+                break
+
+        if approved_script is None:
+            raise RuntimeError(
+                "Pipeline ended without an approved script."
+            )
+
+        # ==========================================
+        # STAGE 6: STORYBOARD CREATION
+        # ==========================================
+
+        start_stage(report, "storyboard_creation")
+
+        storyboard = create_storyboard(
+            script=approved_script,
+            research_records=records,
         )
 
-        report["outputs"]["research_sources"] = verify_research_json()
+        if not isinstance(storyboard, dict):
+            raise RuntimeError(
+                "Storyboard Agent returned an invalid storyboard."
+            )
 
-        log(f"Retrieved {len(records)} scientific records.")
-        log(f"Records containing abstracts: {abstract_count}.")
+        if not storyboard.get("storyboard"):
+            raise RuntimeError(
+                "Storyboard Agent returned no scenes."
+            )
 
-        finish_stage(report, "scientific_research")
+        report["outputs"]["approved_script"] = save_json(
+            "approved-script.json",
+            approved_script,
+        )
+
+        report["outputs"]["storyboard"] = save_json(
+            "storyboard.json",
+            storyboard,
+        )
+
+        finish_stage(report, "storyboard_creation")
 
         # ==========================================
-        # STAGE 4: PRODUCTION PACKAGE
+        # FINAL PRODUCTION PACKAGE
         # ==========================================
 
-        start_stage(report, "production_package_generation")
+        final_package = f"""# EMINENCE SIGN — PRODUCTION PACKAGE
 
-        production_prompt = f"""
-You are the scientific explainer and production writer
-for Eminence Sign.
+## 1. APPROVED VIDEO SCRIPT
 
-TOPIC PLAN:
-{json.dumps(plan, indent=2, ensure_ascii=False)}
+{json.dumps(approved_script, indent=2, ensure_ascii=False)}
 
-RETRIEVED SCIENTIFIC RECORDS:
+## 2. ENTERTAINMENT RATING
+
+{json.dumps(rating, indent=2, ensure_ascii=False)}
+
+## 3. SCIENTIFIC RESEARCH RECORDS
+
 {research_text}
 
-SCIENTIFIC REQUIREMENTS:
+## 4. COMPLETE STORYBOARD
 
-- Do not invent sources or scientific claims.
-- Distinguish established results, approximations,
-  interpretations and unresolved questions.
-- Do not claim to have read a full paper when only
-  its abstract is available.
-- Do not attribute a claim to a source unless its
-  supplied content supports it.
-- Explain physical mechanisms, not merely observations.
-- State equations, units, assumptions and limits of validity.
-- Preserve scientific nuance.
+{json.dumps(storyboard, indent=2, ensure_ascii=False)}
 
-Produce exactly these sections:
+## 5. AUTOMATED WORKFLOW STATUS
 
-# EMINENCE SIGN — PRODUCTION PACKAGE
+Script rating decision: APPROVE
 
-## 1. VIDEO CONCEPT
-Topic, physics domain, central question, intended viewer insight,
-and why the topic deserves a short video.
+Storyboard creation: COMPLETED
 
-## 2. CREATIVE ANGLE
-Explain the misconception, hidden assumption or intuitive tension.
+Human approval: NOT REQUIRED
 
-## 3. RESEARCH DOSSIER
-Include claims, supporting evidence, source IDs and evidence limitations.
-
-## 4. SCIENTIFIC FOUNDATION
-Explain the physical mechanism, relevant equations, units,
-assumptions and limits of validity.
-
-## 5. FINAL NARRATION
-Write the complete spoken script for an approximately 90-second
-YouTube Short.
-
-Target 205–220 words at approximately 140–150 words per minute.
-Prioritise conceptual depth, scientific precision and logical progression.
-Every sentence must advance the explanation.
-
-Build the explanation around one central conceptual development.
-Explain the underlying mechanism rather than merely describing what happens.
-
-## 6. NARRATION ANALYSIS
-Provide:
-- Exact word count.
-- Estimated duration at 130, 140, 150 and 160 words per minute.
-- Central conceptual question.
-- Logical progression.
-- Underlying physical mechanism.
-- Final conceptual breakthrough.
-
-## 7. COMPLETE VISUAL STORYBOARD
-Create 16–20 numbered scenes covering the entire narration.
-
-For every scene include:
-1. Scene number and duration.
-2. Exact narration segment.
-3. Visual composition and perspective.
-4. Character and object descriptions.
-5. Movement and animation instructions.
-6. On-screen caption.
-7. Complete image-generation prompt.
-8. Complete image-to-video prompt.
-9. Scientific accuracy note.
-
-Timing:
-- Scenes should generally last 4–6 seconds.
-- Total duration should be approximately 90 seconds.
-- Cover every sentence in its original order.
-- Maintain visual continuity.
-- Every scene must advance the explanation.
-
-## 8. IMAGE GENERATION MASTER INSTRUCTIONS
-
-Use the established Eminence Sign visual identity:
-
-- Vertical 9:16.
-- Playful, simple hand-drawn cartoon.
-- Oversized circular heads.
-- Stick-like limbs where appropriate.
-- Imperfect black outlines and thick contours.
-- Flat colours with subtle gradient shading.
-- Expressive faces and eyes.
-- Clear, uncluttered compositions.
-- Readable bottom-positioned captions.
-- Consistent recurring characters and scientific symbols.
-
-Each scene must have its own complete image-generation prompt.
-Images must be suitable as starting frames for animation.
-
-## 9. YOUTUBE METADATA
-Three accurate titles, recommended title, description and hashtags.
-
-## 10. CLAIM REGISTER
-List important factual claims, supporting sources, confidence
-and unresolved questions.
-
-## 11. LIMITATIONS
-Explain what the retrieved records do not establish.
-
-## 12. PRELIMINARY REVIEW STATUS
-
-State that the package is awaiting independent automated scientific review.
-
-Do not claim human approval is required.
-
-        package_response = request_gemini(
-            api_key,
-            production_prompt,
-            max_output_tokens=14000,
-        )
-
-        package = extract_text(package_response)
-
-        # ==========================================
-        # STAGE 5: ADVERSARIAL SCIENTIFIC REVIEW
-        # ==========================================
-
-        start_stage(report, "adversarial_scientific_review")
-
-        review_prompt = f"""
-You are an independent adversarial scientific reviewer.
-
-Your responsibility is to evaluate scientific accuracy rigorously.
-
-TOPIC:
-{json.dumps(plan, indent=2, ensure_ascii=False)}
-
-RETRIEVED SOURCES:
-{research_text}
-
-PRODUCTION PACKAGE:
-{package}
-
-Evaluate:
-1. Physical mechanisms and reference frames.
-2. Equations, units and assumptions.
-3. Whether conclusions follow from evidence.
-4. Whether sources support attributed claims.
-5. Whether narration exaggerates established knowledge.
-6. Whether diagrams imply false mechanisms.
-7. Whether abstracts are treated as full-paper verification.
-
-Return exactly these headings:
-
-## REVIEW VERDICT
-PASS, HOLD or REJECT.
-
-## BLOCKING SCIENTIFIC ERRORS
-
-## UNSUPPORTED OR OVERSTATED CLAIMS
-
-## SOURCE-TO-CLAIM AUDIT
-
-## REQUIRED CORRECTIONS
-
-## WHAT HAS NOT BEEN VERIFIED
-
-## REVIEW SUMMARY
-
-PASS only if no blocking scientific errors remain and all
-important factual claims are supported by the supplied evidence.
-
-HOLD if significant uncertainties or evidence gaps remain.
-
-REJECT if serious scientific errors or misleading claims exist.
-
-Never invent references or claim to have inspected full papers
-when only abstracts were supplied.
+Next production stage: VISUAL GENERATION
 """
-
-        review_response = request_gemini(
-            api_key,
-            review_prompt,
-            max_output_tokens=7000,
-        )
-
-        review = extract_text(review_response)
-
-        # ==========================================
-        # ASSEMBLE FINAL OUTPUT
-        # ==========================================
-
-        source_section = [
-            "## RETRIEVED SCHOLARLY SOURCES",
-            "",
-            f"Total records: {len(records)}",
-            "",
-            f"Records containing abstracts: {abstract_count}",
-            "",
-            research_text.strip(),
-        ]
-
-        review_section = [
-            "## INDEPENDENT SCIENTIFIC REVIEW",
-            "",
-            review.strip(),
-        ]
-
-        review_result = inspect_independent_review()
-
-        publication_gate = review_result["verdict"]
-
-        if publication_gate not in ("PASS", "HOLD", "REJECT"):
-            publication_gate = "HOLD"
-
-        gate_section = [
-            "## AUTOMATED PUBLICATION GATE",
-            "",
-            f"**PUBLICATION STATUS: {publication_gate}**",
-            "",
-            "PASS: Eligible for the next automated production stages.",
-            "HOLD: Processing is blocked pending correction.",
-            "REJECT: Production is rejected.",
-            "",
-            "No manual approval step is required.",
-        ]
-
-        final_package = "\n\n".join([
-            package.strip(),
-            "\n".join(source_section),
-            "\n".join(review_section),
-            "\n".join(gate_section),
-        ])
 
         PACKAGE_FILE.parent.mkdir(
             parents=True,
@@ -798,39 +788,28 @@ when only abstracts were supplied.
         )
 
         PACKAGE_FILE.write_text(
-            final_package + "\n",
+            final_package,
             encoding="utf-8",
         )
 
-        report["outputs"]["production_package"] = verify_file(
-            PACKAGE_FILE,
-            "Final production package",
+        report["outputs"]["production_package"] = (
+            verify_file(
+                PACKAGE_FILE,
+                "Final production package",
+            )
         )
 
-        report["outputs"]["independent_review"] = {
-            "status": review_result["status"],
-            "verdict": review_result["verdict"],
-            "reason": review_result["reason"],
-        }
-
-        finish_stage(
-            report,
-            "adversarial_scientific_review",
+        report["publication_gate"] = (
+            "READY_FOR_VISUAL_PRODUCTION"
         )
 
-        finish_stage(
-            report,
-            "production_package_generation",
-        )
-
-        report["publication_gate"] = publication_gate
         report["overall_status"] = "COMPLETED"
         report["finished_at"] = current_time()
 
         save_report(report)
 
-        log("Production package completed.")
-        log(f"Publication gate: {publication_gate}")
+        log("Script approved and storyboard completed.")
+        log("Production package created.")
         log(f"Package: {PACKAGE_FILE}")
 
     except Exception as exc:
@@ -861,6 +840,7 @@ when only abstracts were supplied.
         save_report(report)
 
         raise
+
 
 
 if __name__ == "__main__":
