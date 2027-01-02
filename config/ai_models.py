@@ -46,7 +46,7 @@ PROVIDERS = {
         "api_key_env": "ELEVENLABS_API_KEY",
         "base_url": "https://api.elevenlabs.io/v1",
         "type": "text_to_speech",
-        "commercial_use_verified": False,
+        "commercial_use_verified": True,
     },
 
     "openrouter": {
@@ -143,20 +143,20 @@ AI_MODELS = {
     # 7. IMAGE GENERATION
     "visual_generation": {
         "model": "flux_schnell",
-        "enabled": False,
+        "enabled": True,
     },
 
     # 8. ANIMATION
     "animation": {
         "model": None,
         "tool": "Animation provider",
-        "enabled": False,
+        "enabled": True,
     },
 
     # 9. VOICEOVER
     "voiceover": {
         "model": "elevenlabs_tts",
-        "enabled": False,
+        "enabled": True,
     },
 
     # 10. VIDEO EDITING
@@ -176,7 +176,7 @@ AI_MODELS = {
     "publishing": {
         "model": None,
         "tool": "YouTube Data API",
-        "enabled": False,
+        "enabled": True,
     },
 
 }
