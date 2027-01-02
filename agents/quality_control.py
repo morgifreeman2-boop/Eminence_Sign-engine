@@ -345,60 +345,194 @@ def run_quality_control(
                 request["status"] = "REGENERATION_FAILED"
                 request["regeneration_error"] = str(exc)
 
-    # The Editor receives a scene only if at least one visual asset passed QC.
+    # ---------------------------------------------------------
+    # EDITOR HANDOFF
+    # Only QC-approved source clips or still images are passed
+    # to the Editor. The completed edited video is NOT sent
+    # back through Quality Control.
+    # ---------------------------------------------------------
+
     editor_payload = []
+
     for number in scene_numbers:
-        clip, still = approved_clips.get(number), approved_stills.get(number)
+        clip = approved_clips.get(number)
+        still = approved_stills.get(number)
         source_scene = scene_records.get(number, {})
+
+        # Prefer an approved animated clip.
         if clip:
             item = dict(clip)
+
             item["qc_status"] = "PASSED"
-            item["fallback_image_path"] = still.get("image_path") if still else None
+            item["approved_asset_type"] = "animated_clip"
+            item["fallback_image_path"] = (
+                still.get("image_path") if still else None
+            )
+
             editor_payload.append(item)
+
+        # Use an approved still image when animation failed QC.
         elif still:
             editor_payload.append({
                 "scene_number": number,
                 "clip_path": None,
                 "clip_status": "still_image_fallback",
+                "approved_asset_type": "still_image",
+
                 "image_path": still.get("image_path"),
-                "start_seconds": source_scene.get("start_seconds", 0),
-                "duration_seconds": source_scene.get("duration_seconds"),
-                "narration_segment": source_scene.get("narration_segment", ""),
+
+                "start_seconds": source_scene.get(
+                    "start_seconds", 0
+                ),
+                "duration_seconds": source_scene.get(
+                    "duration_seconds"
+                ),
+
+                "narration_segment": source_scene.get(
+                    "narration_segment", ""
+                ),
                 "caption": source_scene.get("caption", ""),
-                "movement": "Still image fallback; restrained editor camera movement only.",
+
+                "movement": (
+                    "Still image fallback; restrained editor "
+                    "camera movement only."
+                ),
+
                 "transition": source_scene.get("transition", ""),
-                "visual_concept": source_scene.get("visual_concept", ""),
-                "visual_direction": source_scene.get("visual_direction", ""),
-                "composition": source_scene.get("composition", ""),
-                "scientific_accuracy_notes": source_scene.get("scientific_accuracy_notes", ""),
-                "continuity_notes": source_scene.get("continuity_notes", ""),
+                "visual_concept": source_scene.get(
+                    "visual_concept", ""
+                ),
+                "visual_direction": source_scene.get(
+                    "visual_direction", ""
+                ),
+                "composition": source_scene.get(
+                    "composition", ""
+                ),
+                "scientific_accuracy_notes": source_scene.get(
+                    "scientific_accuracy_notes", ""
+                ),
+                "continuity_notes": source_scene.get(
+                    "continuity_notes", ""
+                ),
+
                 "qc_status": "PASSED_STILL_FALLBACK",
             })
 
-    ready = {int(x["scene_number"]) for x in editor_payload}
-    blocked = sorted(set(scene_numbers) - ready)
+    # ---------------------------------------------------------
+    # VERIFY THAT EVERY STORYBOARD SCENE HAS AN APPROVED ASSET
+    # ---------------------------------------------------------
+
+    ready_scene_numbers = {
+        int(item["scene_number"])
+        for item in editor_payload
+    }
+
+    blocked_scene_numbers = sorted(
+        set(scene_numbers) - ready_scene_numbers
+    )
+
+    editor_approved = len(blocked_scene_numbers) == 0
+
+    # ---------------------------------------------------------
+    # FORMAL EDITOR HANDOFF
+    # ---------------------------------------------------------
+
+    editor_handoff = {
+        "approved": editor_approved,
+
+        "handoff_status": (
+            "READY_FOR_EDITING"
+            if editor_approved
+            else "BLOCKED"
+        ),
+
+        "source": "quality_control_agent",
+
+        "inspection_scope": [
+            "animated_source_clips",
+            "source_still_images",
+        ],
+
+        "post_edit_video_inspection_required": False,
+
+        "scene_count": len(scene_numbers),
+
+        "approved_scene_count": len(editor_payload),
+
+        "blocked_scene_numbers": blocked_scene_numbers,
+
+        "payload": editor_payload,
+    }
+
+    # ---------------------------------------------------------
+    # QUALITY CONTROL REPORT
+    # ---------------------------------------------------------
+
     report_path = destination / "quality-control-report.json"
+
     report = {
         "project": "Eminence Sign",
-        "video_title": animation.get("video_title") or visuals.get("video_title"),
-        "status": "COMPLETED" if not blocked else "BLOCKED",
+
+        "video_title": (
+            animation.get("video_title")
+            or visuals.get("video_title")
+        ),
+
+        "status": (
+            "COMPLETED"
+            if editor_approved
+            else "BLOCKED"
+        ),
+
         "scene_count": len(scene_numbers),
+
         "inspected_asset_count": len(results),
-        "passed_asset_count": sum(x["decision"] == "pass" for x in results),
-        "rejected_or_uncertain_asset_count": sum(x["decision"] != "pass" for x in results),
+
+        "passed_asset_count": sum(
+            result["decision"] == "pass"
+            for result in results
+        ),
+
+        "rejected_or_uncertain_asset_count": sum(
+            result["decision"] != "pass"
+            for result in results
+        ),
+
         "editor_ready_scene_count": len(editor_payload),
-        "blocked_scene_numbers": blocked,
+
+        "blocked_scene_numbers": blocked_scene_numbers,
+
         "inspection_results": results,
+
         "correction_requests": requests,
+
         "editor_payload": editor_payload,
-        "editor_handoff": {"approved": not blocked, "payload": editor_payload,
-                           "blocked_scenes": blocked},
+
+        "editor_handoff": editor_handoff,
+
         "limitations": [
-            "Animated clips are judged from sampled frames, not every frame continuously.",
-            "Automated vision inspection can miss defects or produce false positives.",
-            "Scientific claims and script quality are outside this agent's role.",
-            "Corrections require a connected correction_handler; requests alone do not regenerate assets.",
+            (
+                "Animated clips are judged from sampled frames, "
+                "not every frame continuously."
+            ),
+            (
+                "Automated vision inspection can miss defects "
+                "or produce false positives."
+            ),
+            (
+                "Scientific claims and script quality are "
+                "outside this agent's role."
+            ),
+            (
+                "Corrections require a connected correction_handler; "
+                "requests alone do not regenerate assets."
+            ),
+            (
+                "The final edited video is not inspected by "
+                "the Quality Control Agent."
+            ),
         ],
+
         "manifest_path": str(report_path),
     }
     _write_json(report_path, report)
