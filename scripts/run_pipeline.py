@@ -22,7 +22,20 @@ if str(ROOT) not in sys.path:
 
 from agents.idea_generation import generate_ideas
 from agents.idea_selection import select_idea
-from research_sources import retrieve_sources, format_sources, save_sources
+from agents.scriptwriter import write_script
+from agents.storyboard import create_storyboard
+
+from agents.entertainment_rating import (
+    evaluate_script,
+    get_scriptwriter_revision_instructions,
+    get_workflow_route,
+)
+
+from research_sources import (
+    retrieve_sources,
+    format_sources,
+    save_sources,
+)
 
 # ==================================================
 # CONFIGURATION
@@ -53,8 +66,9 @@ STAGES = [
     "idea_generation",
     "idea_selection",
     "scientific_research",
-    "production_package_generation",
-    "adversarial_scientific_review",
+    "scriptwriting",
+    "entertainment_rating",
+    "storyboard_creation",
 ]
 
 
